@@ -36,7 +36,7 @@ button small{color:inherit;opacity:.75}
 .start{border-color:var(--start)!important}
 .stop{border-color:var(--stop)!important}
 .start.stop{border-color:var(--stop)!important;box-shadow:inset 0 0 0 2px var(--start)}
-.seqinfo{font-size:14px;color:var(--mut)}
+.seqinfo{flex:0 0 100%;font-size:14px;color:var(--mut)}
 .seqinfo b{color:var(--ink)}
 
 main{display:flex;flex-direction:column;gap:16px;padding-block:16px}
