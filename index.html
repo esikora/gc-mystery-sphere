@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gib Dir die Kugel – Analyse GC53EEC</title>
+<meta name="description" content="Analyse des Rätsel-GIFs zum Geocache GC53EEC „Gib Dir die Kugel“: Rotationssequenz, Einzelbilder, Farbmatrix und interaktives 3D-Modell der Kugel.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <h1>Gib Dir die Kugel</h1>
+      <p class="sub">Analyse des Rätsel-GIFs zu <a href="https://www.geocaching.com/geocache/GC53EEC_gib-dir-die-kugel">GC53EEC</a> – Sequenz, Einzelbilder, Farbmatrix, 3D-Modell</p>
+    </div>
+    <div class="seg" role="group" aria-label="Kugel wählen">
+      <button id="kNeu" class="on" aria-pressed="true">Kugel neu <small>(seit 06/2015)</small></button>
+      <button id="kAlt" aria-pressed="false">Kugel alt <small>(2014)</small></button>
+    </div>
+  </div>
+</header>
+
+<nav class="seqbar" aria-label="Rotationssequenz">
+  <div class="wrap seqrow">
+    <div class="ctl">
+      <button id="sFirst" title="Zum Anfang" aria-label="Zum Anfang">⏮</button>
+      <button id="sPrev" title="Zurück" aria-label="Zurück">◀</button>
+      <button id="sNext" title="Vor" aria-label="Vor">▶</button>
+      <button id="sPlay" class="play" title="Sequenz abspielen (1 Bild/s)" aria-label="Abspielen">⏵ Abspielen</button>
+    </div>
+    <ol id="chips" class="chips"></ol>
+    <div id="seqInfo" class="seqinfo"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="grid2">
+  <div class="card">
+    <h2>3D-Kugel</h2>
+    <div class="viewer">
+      <div id="vMain" class="cv main"><div class="hud" id="hud"></div></div>
+      <div class="panel">
+        <fieldset><legend>Blickrichtung</legend>
+          <div class="row" id="presets">
+            <button data-view="front">Vorne (wie GIF)</button><button data-view="top">Oben</button><button data-view="bottom">Unten</button>
+            <button data-view="left">Links</button><button data-view="right">Rechts</button><button data-view="back">Hinten</button><button data-view="oblique">Schräg oben</button>
+          </div>
+          <label>Zoom <input type="range" id="zoom" min="2.2" max="9" step="0.05" value="4.8"></label>
+          <small>Ziehen = drehen · Mausrad = zoomen · Rechtsklick-Ziehen = verschieben</small>
+        </fieldset>
+        <fieldset><legend>Farben einblenden</legend><div class="row" id="colToggles"></div></fieldset>
+        <fieldset><legend>Darstellung</legend>
+          <label><input type="checkbox" id="oLit" checked> Beleuchtung</label>
+          <label><input type="checkbox" id="oGrey"> Graustufen</label>
+          <label><input type="checkbox" id="oLines" checked> Segment- und Bandlinien</label>
+          <label><input type="checkbox" id="oLetters" checked> Segmentbuchstaben A–F</label>
+          <label><input type="checkbox" id="oBands"> Bandnummern 1–4</label>
+          <label><input type="checkbox" id="oAxis" checked> Rotationsachse zeigen</label>
+          <label><input type="checkbox" id="oOrtho"> Parallelprojektion</label>
+          <label>Transparenz <input type="range" id="oOpacity" min="0.1" max="1" step="0.05" value="1"></label>
+          <label>Bandgrenze ± <input type="range" id="oLat" min="10" max="60" step="0.5" value="33"><output id="oLatV">33°</output></label>
+        </fieldset>
+        <fieldset><legend>Animation</legend>
+          <div class="row" id="axisPresets">
+            <button data-ax="0,90">Pol</button><button data-ax="0,0">A–D</button><button data-ax="60,0">B–E</button><button data-ax="120,0">C–F</button>
+            <button data-ax="30,0">Grenze A|B</button><button data-ax="90,0">Grenze B|C</button><button data-ax="150,0">Grenze C|D</button>
+          </div>
+          <label>Achse Richtung <input type="range" id="axAz" min="0" max="360" step="1" value="0"><output id="axAzV">0°</output></label>
+          <label>Achse Höhe <input type="range" id="axEl" min="-90" max="90" step="1" value="90"><output id="axElV">90°</output></label>
+          <label>Tempo <input type="range" id="spSpeed" min="0" max="3" step="0.02" value="0.25"><output id="spSpeedV">0.25 U/s</output></label>
+          <div class="row">
+            <button id="spLeft" title="Drehrichtung links">⟲ links</button><button id="spRight" class="on" title="Drehrichtung rechts">rechts ⟳</button>
+            <button id="spRun">Start</button><button id="spReset">Zurücksetzen</button>
+          </div>
+          <small>Richtung 0° = Mitte von A, 60° = B …; Höhe 90° = Nordpol. Die Achse ist fest mit dem Farbmuster verbunden.</small>
+        </fieldset>
+      </div>
+    </div>
+    <div class="smalls">
+      <figure><div id="vFront" class="cv small"></div><figcaption>von vorne</figcaption></figure>
+      <figure><div id="vTop" class="cv small"></div><figcaption>von oben (vorne = unten im Bild)</figcaption></figure>
+      <figure><div id="vBottom" class="cv small"></div><figcaption>von unten (vorne = unten im Bild)</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <h2>Original-GIF und aktuelles Einzelbild</h2>
+      <div class="pair">
+        <figure>
+          <div class="gifbox" id="gifBox">
+            <img id="gif" src="frames/neu-04.webp" alt="Original-GIF der Kugel" width="600" height="451">
+            <button id="gifBtn" class="gifbtn" aria-label="Original-GIF abspielen"><span id="gifIcon">▶</span></button>
+            <div class="gifbar"><div id="gifProg"></div></div>
+          </div>
+          <figcaption id="gifCap">Original-GIF · klicken zum Abspielen (einmal, 17,5 s)</figcaption>
+        </figure>
+        <figure><img id="still" src="frames/neu-04.webp" alt="Aktuelles Einzelbild" width="600" height="451"><figcaption id="stillCap"></figcaption></figure>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Farbmatrix 6 × 4</h2>
+      <label class="inl"><input type="checkbox" id="mDigits"> Ziffern nach Widerstandsfarbcode (dunkelgrau = schwarz, gelbgrün = gelb)</label>
+      <div class="scroll"><div class="mwrap"><table id="matrix" class="matrix"></table><div id="mFrame" class="mframe" aria-hidden="true"></div></div></div>
+      <small>Spalten = Segmente (60°), Zeilen = Bänder von oben nach unten. Rahmen: Segment vorne (aktuelles Bild), dünn: sichtbare Nachbarn.</small>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Kontaktabzug</h2>
+  <p class="legend"><span class="lg start"></span> Start einer Drehrichtung <span class="lg stop"></span> Stopp (Richtungswechsel bzw. Ende) <span class="lg cur"></span> aktuelles Bild · Klick auf ein Sequenzbild springt dorthin</p>
+  <div id="sheet" class="sheet"></div>
+</section>
+
+
+</main>
+
+<footer class="wrap foot"><small>Private Rätselanalyse. Bildnachweis: Die beiden Original-GIFs der Kugel (alt und neu) sowie die daraus entnommenen Einzelbilder stammen von Dr. Isidor, Owner von <a href="https://www.geocaching.com/geocache/GC53EEC_gib-dir-die-kugel">GC53EEC</a>, und werden hier nur zu Analysezwecken gezeigt.</small></footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
